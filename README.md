@@ -38,7 +38,15 @@ Run the tests with `python manage.py test --parallel 4`.
 | `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` | none | Required when debug is off |
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | none | For example `https://nursery.example.com` |
 
-## Going live
+## Going live on Render
+
+[render.yaml](render.yaml) sets up a paid web service with a 1 GB disk that holds the database. Don't switch it to the free plan: free services have no disk, so every restart would erase your records.
+
+1. In Render, create a Blueprint from this repository and apply it.
+2. When the service is live, open its **Shell** and run `python manage.py createsuperuser`. The online database starts empty.
+3. If you add your own domain, set `DJANGO_ALLOWED_HOSTS` and `SITE_URL` to it before printing labels.
+
+## Going live elsewhere
 
 Use a WSGI server such as gunicorn behind HTTPS, and run `python manage.py collectstatic`. The proxy must set `X-Forwarded-Proto` itself. Back up the database file daily. Login attempts are not rate-limited, so add that at the proxy.
 

@@ -16,6 +16,9 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+# Render provides its own address, so its onrender.com site needs no setup.
+if render_host := os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(render_host)
 
 # --- The nursery itself -----------------------------------------------------
 NURSERY_NAME = os.environ.get("NURSERY_NAME", "Bish Center")
@@ -24,7 +27,7 @@ NURSERY_CURRENCY = os.environ.get("NURSERY_CURRENCY", "Rs")
 NURSERY_PHONE = os.environ.get("NURSERY_PHONE", "")
 NURSERY_ADDRESS = os.environ.get("NURSERY_ADDRESS", "")
 # Public address printed into QR labels, e.g. https://nursery.example.com
-SITE_URL = os.environ.get("SITE_URL", "").rstrip("/")
+SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
