@@ -3,8 +3,10 @@ import secrets
 from datetime import datetime, time, timedelta
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from nursery import payroll, services
@@ -58,14 +60,21 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--username", default="demo")
         parser.add_argument("--password", help="Generated and printed if left out.")
+        parser.add_argument("--visitor", action="store_true",
+                            help="For a public demo: a manager who can't delete records or manage logins.")
 
     @transaction.atomic
-    def handle(self, *args, username, password, **options):
+    def handle(self, *args, username, password, visitor=False, **options):
         User = get_user_model()
         if Species.objects.exists() or User.objects.filter(username=username).exists():
             raise CommandError("This database already has data. Sample data is only for an empty one.")
         password = password or secrets.token_urlsafe(9)
-        user = User.objects.create_user(username, password=password, is_staff=True, is_superuser=True)
+        user = User.objects.create_user(username, password=password, is_staff=True, is_superuser=not visitor)
+        if visitor:
+            user.user_permissions.set(Permission.objects.filter(content_type__app_label="nursery").filter(
+                Q(codename__startswith="view_")
+                | Q(codename__in=[f"{do}_{what}" for do in ("add", "change")
+                                  for what in ("location", "customer", "species", "task")])))
         rnd = random.Random(7)
         now, date = timezone.now(), timezone.localdate()
 

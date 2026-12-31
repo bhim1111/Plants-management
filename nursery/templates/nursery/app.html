@@ -18,6 +18,7 @@
   <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
 </header>
 {% endwith %}
+{% if demo_password %}<p class="demo-note no-print">This is a demo with made-up data. Try anything: it resets regularly.</p>{% endif %}
 <main id="main" class="page">
   {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}"{% if "sold" in m.tags %} data-celebrate{% endif %}>{{ m }}</li>{% endfor %}</ul>{% endif %}
   {% block content %}{% endblock %}

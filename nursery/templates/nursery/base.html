@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% endblock %} | {{ nursery_name }}</title>
+  {% if demo_password %}<meta name="robots" content="noindex">{% endif %}
   {% block meta %}{% endblock %}
   <link rel="icon" href="{% static 'nursery/icon.svg' %}">
   <link rel="stylesheet" href="{% static 'nursery/site.css' %}">

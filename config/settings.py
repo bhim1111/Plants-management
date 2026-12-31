@@ -28,6 +28,8 @@ NURSERY_PHONE = os.environ.get("NURSERY_PHONE", "")
 NURSERY_ADDRESS = os.environ.get("NURSERY_ADDRESS", "")
 # Public address printed into QR labels, e.g. https://nursery.example.com
 SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL", "")).rstrip("/")
+# Set only on a public demo with sample data: the login page then lets anyone in.
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
 
 INSTALLED_APPS = [
     "django.contrib.admin",

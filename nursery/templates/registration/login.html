@@ -3,8 +3,15 @@
 {% block body %}
 <main id="main" class="login">
   <div class="drawing draws">{% include "nursery/_logo.html" %}</div>
+  {% if demo_password %}
+  <form method="post" class="fields">{% csrf_token %}<h1>Try the demo</h1>
+    <p>See the nursery as a manager would, with made-up plants, sales and staff. Change anything you like: it resets regularly.</p>
+    {{ form.non_field_errors }}<input type="hidden" name="username" value="demo"><input type="hidden" name="password" value="{{ demo_password }}"><input type="hidden" name="next" value="{{ next }}">
+    <button class="main">Open the demo</button><a href="{% url 'home' %}">See the public website</a></form>
+  {% else %}
   <form method="post" class="fields">{% csrf_token %}<h1>Staff login</h1>
     {% include "nursery/_fields.html" %}<input type="hidden" name="next" value="{{ next }}">
     <button class="main">Log in</button><a href="{% url 'home' %}">Back to {{ nursery_name }}</a></form>
+  {% endif %}
 </main>
 {% endblock %}

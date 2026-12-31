@@ -1,0 +1,25 @@
+# Render Blueprint for a public demo, separate from the real site in render.yaml.
+# Free services lose their files on every restart. Here that is useful: the demo
+# starts again with fresh sample data. Never enter real records in it.
+services:
+  - type: web
+    name: bish-center-demo
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: rm -f /tmp/demo.sqlite3* && python manage.py migrate --noinput && python manage.py seed_demo --visitor --password "$DEMO_PASSWORD" && gunicorn config.wsgi --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.9
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: SQLITE_PATH
+        value: /tmp/demo.sqlite3
+      # Turns on demo mode. Not a secret: anyone can open the demo from its login page.
+      - key: DEMO_PASSWORD
+        value: explore-bish-center

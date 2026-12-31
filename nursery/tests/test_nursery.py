@@ -163,6 +163,17 @@ class PageTests(TestCase):
         for b in Batch.objects.all():
             self.assertEqual(b.quantity, b.events.aggregate(n=Sum("delta"))["n"])
 
+    def test_demo_visitor_can_explore_but_not_manage_logins(self):
+        call_command("seed_demo", password="open", visitor=True, verbosity=0, stdout=open("/dev/null", "w"))
+        self.assertNotContains(self.client.get(reverse("login")), "Open the demo")
+        with self.settings(DEMO_PASSWORD="open"):
+            self.assertContains(self.client.get(reverse("login")), "Open the demo")
+            self.client.post(reverse("login"), {"username": "demo", "password": "open"})
+            for url in (reverse("today"), reverse("payroll"), reverse("reports"), "/admin/", "/admin/nursery/location/add/"):
+                self.assertContains(self.client.get(url), "", msg_prefix=url)
+        for url in ("/admin/auth/user/", "/admin/auth/user/add/", "/admin/nursery/customer/1/delete/"):
+            self.assertEqual(self.client.get(url).status_code, 403, url)
+
     def test_start_batch_form(self):
         self.client.force_login(get_user_model().objects.create_user("s", password="x"))
         species = Species.objects.create(name="Fern", form="fern", price=5)

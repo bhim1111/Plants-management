@@ -46,6 +46,10 @@ Run the tests with `python manage.py test --parallel 4`.
 2. When the service is live, open its **Shell** and run `python manage.py createsuperuser`. The online database starts empty.
 3. If you add your own domain, set `DJANGO_ALLOWED_HOSTS` and `SITE_URL` to it before printing labels.
 
+## Public demo
+
+[render-demo.yaml](render-demo.yaml) runs a separate, free copy with sample data that anyone can open from its login page. In Render, create a second Blueprint from this repository and set its path to `render-demo.yaml`. The data resets whenever the service restarts. Never set `DEMO_PASSWORD` on the real site.
+
 ## Going live elsewhere
 
 Use a WSGI server such as gunicorn behind HTTPS, and run `python manage.py collectstatic`. The proxy must set `X-Forwarded-Proto` itself. Back up the database file daily. Login attempts are not rate-limited, so add that at the proxy.

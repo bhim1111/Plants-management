@@ -8,4 +8,5 @@ def nursery(request):
         "currency": settings.NURSERY_CURRENCY,
         "nursery_phone": settings.NURSERY_PHONE,
         "nursery_address": settings.NURSERY_ADDRESS,
+        "demo_password": settings.DEMO_PASSWORD,
     }
