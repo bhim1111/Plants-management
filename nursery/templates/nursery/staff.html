@@ -1,0 +1,13 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="head"><h1>Staff</h1><div class="actions"><a class="button" href="{% url 'staff_add' %}">Add a person</a><a class="button" href="{% url 'payroll' %}">Payroll</a><a class="button main" href="{% url 'attendance' %}">Mark attendance</a></div></div>
+<div class="panel table"><table>
+  <thead><tr><th>Name</th><th>Job</th><th>Phone</th><th>Today</th><th class="r">Pay</th><th class="r">Advance owed</th></tr></thead>
+  <tbody>{% for p in people %}
+    <tr><td><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></td><td>{{ p.job }}</td><td>{{ p.phone }}</td><td>{{ p.today|default:"Not marked" }}</td><td class="r">{{ p.rate|money }} a {% if p.pay_type == "daily" %}day{% else %}month{% endif %}</td><td class="r">{% if p.owed %}<strong>{{ p.owed|money }}</strong>{% else %}None{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="6" class="soft">Nobody here yet. Add a person to start marking attendance and paying wages.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if left %}<details class="panel"><summary>People who have left ({{ left|length }})</summary><ul class="rows">{% for p in left %}<li><a href="{{ p.get_absolute_url }}">{{ p.name }}</a><span class="soft">{{ p.ended_on|date:"j M Y" }}{% if p.owed %}, owes {{ p.owed|money }}{% endif %}</span></li>{% endfor %}</ul></details>{% endif %}
+{% endblock %}

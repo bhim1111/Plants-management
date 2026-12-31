@@ -1,0 +1,10 @@
+{% extends "nursery/app.html" %}{% load nursery_tags humanize %}
+{% block title %}Species{% endblock %}
+{% block content %}
+<div class="head"><h1>Species</h1>{% if user.is_staff %}<a class="button main" href="{% url 'species_add' %}">Add a species</a>{% endif %}</div>
+<div class="panel table"><table>
+  <thead><tr><th>Name</th><th>Light</th><th>Water</th><th class="r">Price</th><th class="r">Ready</th><th class="r">Growing</th></tr></thead>
+  <tbody>{% for s in species %}<tr><td>{% if user.is_staff %}<a href="{% url 'species_edit' s.pk %}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}{% if s.ready < s.reorder_level %} <span class="stick">Low</span>{% endif %}<br><span class="latin soft">{{ s.botanical_name }}</span></td><td>{{ s.get_light_display }}</td><td>Every {{ s.water_every_days }} day{{ s.water_every_days|pluralize }}</td><td class="r">{{ s.price|money }}</td><td class="r">{{ s.ready|intcomma }}</td><td class="r">{{ s.coming|intcomma }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="soft">No species yet. Add the first plant you grow.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

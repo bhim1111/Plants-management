@@ -1,0 +1,25 @@
+{% extends "nursery/base.html" %}
+{% block body %}
+{% with here=request.resolver_match.url_name %}
+<header class="top">
+  <a class="brand" href="{% url 'home' %}">{% include "nursery/_mark.html" %}{{ nursery_name }}</a>
+  <nav aria-label="Main">
+    <a href="{% url 'today' %}"{% if here == "today" %} aria-current="page"{% endif %}>Today</a>
+    <a href="{% url 'sell' %}"{% if here == "sell" %} aria-current="page"{% endif %}>Sell</a>
+    <a href="{% url 'batches' %}"{% if "batch" in here %} aria-current="page"{% endif %}>Batches</a>
+    <a href="{% url 'species' %}"{% if "species" in here %} aria-current="page"{% endif %}>Species</a>
+    <a href="{% url 'orders' %}"{% if "order" in here %} aria-current="page"{% endif %}>Sales</a>
+    <a href="{% url 'customers' %}"{% if here == "customers" %} aria-current="page"{% endif %}>Customers</a>
+    <a href="{% url 'inventory' %}"{% if "inventory" in here %} aria-current="page"{% endif %}>Inventory</a>
+    {% if user.is_staff %}<a href="{% url 'staff' %}"{% if "staff" in here or "payroll" in here or here == "attendance" %} aria-current="page"{% endif %}>Staff</a>
+    <a href="{% url 'reports' %}"{% if here == "reports" %} aria-current="page"{% endif %}>Reports</a>
+    <a href="{% url 'admin:index' %}">Setup</a>{% endif %}
+  </nav>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Log out</button></form>
+</header>
+{% endwith %}
+<main id="main" class="page">
+  {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}"{% if "sold" in m.tags %} data-celebrate{% endif %}>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

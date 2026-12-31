@@ -1,0 +1,36 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Sell{% endblock %}
+{% block content %}
+<form method="post" class="till" data-sale="{{ currency }}">{% csrf_token %}{{ form.token }}
+  <section>
+    <h1>New sale</h1>
+    <p><label for="find" class="hidden-text">Find a plant</label><input id="find" type="search" data-search placeholder="Find a plant or batch code" autocomplete="off"></p>
+    <div class="shelf">
+      {% for b in batches %}
+      <div class="item" data-item="{{ b.species.name }}" data-price="{{ b.species.price|stringformat:'s' }}" data-find="{{ b.species.name }} {{ b.species.botanical_name }} {{ b.code }}">
+        <div class="drawing">{% flora b.species b.pk b.grow 0 %}</div>
+        <div><h2>{{ b.species.name }}</h2><span class="soft">{{ b.code }}</span></div>
+        <div class="line"><strong>{{ b.species.price|money }}</strong><span class="soft num">{{ b.quantity }} left</span></div>
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="One fewer {{ b.species.name }}">−</button>
+          <input type="number" name="qty_{{ b.pk }}" value="{{ b.chosen }}" min="0" max="{{ b.quantity }}" inputmode="numeric" aria-label="Quantity of {{ b.species.name }} {{ b.code }}">
+          <button type="button" data-step="1" aria-label="One more {{ b.species.name }}">+</button>
+        </div>
+      </div>
+      {% empty %}<p class="soft">Nothing is ready to sell. Open a batch and change its stage to “Ready to sell”.</p>{% endfor %}
+    </div>
+  </section>
+  <aside class="panel tray" aria-label="This sale">
+    <h2>This sale</h2>
+    <p class="soft" data-empty>Add plants to begin.</p>
+    <ul data-tray></ul>
+    <div class="fields">
+      <div class="row"><label for="{{ form.customer.id_for_label }}">Customer</label>{{ form.customer }}</div>
+      <div class="row"><label for="{{ form.discount.id_for_label }}">Discount ({{ currency }})</label>{{ form.discount }}</div>
+      <fieldset class="pay"><legend>Payment</legend>{% for radio in form.payment %}<label for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% endfor %}</fieldset>
+    </div>
+    <div class="total"><span>Total</span><output data-total aria-live="polite"></output></div>
+    <button class="main" data-submit>Complete sale</button>
+  </aside>
+</form>
+{% endblock %}

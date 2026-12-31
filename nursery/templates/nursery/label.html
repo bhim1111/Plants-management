@@ -1,0 +1,11 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Labels for {{ batch.code }}{% endblock %}
+{% block content %}
+<div class="head no-print">
+  <div><h1>Labels for {{ batch.code }}</h1><p class="soft">Customers who scan get care advice. Staff get this batch. The code opens {{ url }}</p></div>
+  <form class="filters"><div><label for="copies">Copies</label><input id="copies" name="copies" type="number" min="1" max="120" value="{{ copies }}"></div><button>Update</button><button type="button" class="main" data-print>Print</button></form>
+</div>
+<div class="labels">
+  {% for _ in range %}<div class="plant-label">{{ qr }}<div><strong>{{ batch.species.name }}</strong><em>{{ batch.species.botanical_name }}</em><div>{{ batch.species.price|money }}</div><div>{{ batch.code }}</div><div class="soft">{{ nursery_name }}</div></div></div>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "nursery/app.html" %}{% load nursery_tags humanize %}
+{% block title %}Today{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>{{ date|date:"l j F" }}</h1>
+  <div class="actions"><a class="button" href="{% url 'batch_add' %}">Start a batch</a><a class="button main" href="{% url 'sell' %}">New sale</a></div>
+</div>
+<dl class="figures">
+  <div><dt>Batches to water</dt><dd data-thirsty-count>{{ thirsty|length }}</dd></div>
+  <div><dt>Plants on site</dt><dd>{{ plants|intcomma }}</dd></div>
+  <div><dt>Sold today</dt><dd>{{ sold_today|money }}</dd></div>
+</dl>
+
+<section aria-label="Benches" class="benches">
+  {% for bench in benches %}
+  <article class="bench">
+    <header><h2>{{ bench.name }}</h2><span class="soft num">{{ bench.count|intcomma }} plants, {% if bench.percent > 100 %}<strong class="late">{{ bench.percent }}% full</strong>{% else %}{{ bench.percent }}% full{% endif %}</span></header>
+    <ul tabindex="0" aria-label="Batches in {{ bench.name }}">
+      {% for b in bench.live %}
+      <li><a class="potted" href="{{ b.get_absolute_url }}" data-batch="{{ b.pk }}">
+        <span class="name">{{ b.species.name }} <span class="num">{{ b.quantity }}</span></span>
+        {% if b.needs_water %}<span data-state>Water</span>{% endif %}
+        <span class="drawing">{% flora b.species b.pk b.grow b.droop %}</span>
+      </a></li>
+      {% empty %}<li class="bench-empty">Nothing here yet.</li>{% endfor %}
+    </ul>
+  </article>
+  {% empty %}
+  <p class="panel">No growing areas yet. {% if user.is_staff %}<a href="{% url 'admin:nursery_location_add' %}">Add your first location</a>, then a species, then start a batch.{% else %}Ask a manager to add one.{% endif %}</p>
+  {% endfor %}
+</section>
+
+<div class="columns">
+  <section class="panel">
+    <h2>Water these</h2>
+    <ul class="rows">
+      {% for b in thirsty %}
+      <li><div><a href="{{ b.get_absolute_url }}">{{ b.species.name }}</a> <span class="soft">{{ b.code }}</span>
+        <div class="{% if b.days_overdue %}late{% else %}soft{% endif %}">{% if b.days_overdue %}{{ b.days_overdue }} day{{ b.days_overdue|pluralize }} late{% else %}Due today{% endif %}</div></div>
+        <form method="post" action="{% url 'batch_water' b.code %}" data-water="{{ b.pk }}">{% csrf_token %}<button aria-label="Mark {{ b.species.name }} {{ b.code }} watered">Mark watered</button></form></li>
+      {% empty %}<li class="soft">Everything has been watered.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Tasks this week</h2>
+    <ul class="rows">
+      {% for t in tasks %}
+      <li><div>{{ t.title }}{% if t.batch %} <a href="{{ t.batch.get_absolute_url }}">{{ t.batch.code }}</a>{% endif %}
+        <div class="{% if t.is_late %}late{% else %}soft{% endif %}">{% if t.is_late %}Was due{% else %}Due{% endif %} {{ t.due_on|date:"D j M" }}{% if t.assignee %}, {{ t.assignee }}{% endif %}</div></div>
+        <form method="post" action="{% url 'task_done' t.pk %}">{% csrf_token %}<button aria-label="Mark {{ t.title }} done">Done</button></form></li>
+      {% empty %}<li class="soft">No tasks due.</li>{% endfor %}
+    </ul>
+    <details><summary>Add a task</summary>
+      <form method="post" action="{% url 'task_add' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=task_form %}<button class="main">Add task</button></form>
+    </details>
+  </section>
+  <section class="panel">
+    <h2>Running low</h2>
+    <ul class="rows">
+      {% for s in low %}
+      <li><div>{{ s.name }}<div class="soft num">{{ s.ready }} ready, {{ s.coming }} growing</div></div>
+        <a class="button" href="{% url 'batch_add' %}?species={{ s.pk }}" aria-label="Start a batch of {{ s.name }}">Start batch</a></li>
+      {% endfor %}
+      {% for s in low_supplies %}
+      <li><div>{{ s.name }}<div class="soft num">{{ s.quantity|amount }} {{ s.unit }} left</div></div>
+        <a class="button" href="{{ s.get_absolute_url }}" aria-label="Open {{ s.name }}">Open</a></li>
+      {% endfor %}
+      {% if not low and not low_supplies %}<li class="soft">Every plant and supply is above its low stock level.</li>{% endif %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

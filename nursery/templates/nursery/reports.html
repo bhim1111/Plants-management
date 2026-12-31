@@ -1,0 +1,32 @@
+{% extends "nursery/app.html" %}{% load nursery_tags humanize %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="head"><h1>Reports</h1>
+  <form class="filters"><div><label for="days">Period</label><select id="days" name="days" data-submit-on-change>{% for p in periods %}<option value="{{ p }}"{% if p == days %} selected{% endif %}>Last {{ p }} days</option>{% endfor %}</select></div><button>Show</button><a class="button" href="{% url 'sales_csv' %}">Download all sales</a></form></div>
+<section class="panel">
+  <h2>{{ sales.total|money }} sold in {{ sales.rows|length }} days</h2>
+  <div class="chart" data-chart>
+    <span class="tip" data-tip hidden></span>
+    <svg viewBox="0 0 {{ sales.width }} 100" preserveAspectRatio="none" role="img" aria-label="Sales per day. The same figures are in the table below.">
+      {% for r in sales.rows %}<rect class="bar" x="{{ r.x|add:1 }}" y="{{ r.y|stringformat:'.1f' }}" width="8" height="{{ r.height|stringformat:'.1f' }}"/><rect class="hit" x="{{ r.x }}" y="0" width="10" height="100" data-label="{{ r.day|date:'D j M' }}: {{ r.total|money }}"/>{% endfor %}
+    </svg>
+    <div class="chart-ends"><span>{{ sales.rows.0.day|date:"j M" }}</span><span>Busiest day {{ sales.peak|money }}</span><span>Today</span></div>
+  </div>
+  <details><summary>Show as a table</summary><div class="table"><table><thead><tr><th>Day</th><th class="r">Sales</th></tr></thead><tbody>{% for r in sales.rows %}<tr><td>{{ r.day|date:"D j M" }}</td><td class="r">{{ r.total|money }}</td></tr>{% endfor %}</tbody></table></div></details>
+</section>
+<div class="columns">
+  <section class="panel">
+    <h2>{{ losses.percent }}% of new plants lost</h2>
+    <p class="soft">{{ losses.lost|intcomma }} of the {{ losses.started|intcomma }} plants started in the last {{ days }} days, by the stage they were lost in.</p>
+    <ul class="hbars">{% for r in losses.stages %}<li><span>{{ r.label }}</span><svg aria-hidden="true"><rect width="{{ r.width|stringformat:'.1f' }}%" height="14" rx="4"/></svg><span class="value">{{ r.value|intcomma }} ({{ r.percent }}%)</span></li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Why they were lost</h2>
+    <ul class="hbars">{% for r in losses.reasons %}<li><span>{{ r.label }}</span><svg aria-hidden="true"><rect width="{{ r.width|stringformat:'.1f' }}%" height="14" rx="4"/></svg><span class="value">{{ r.value|intcomma }} ({{ r.percent }}%)</span></li>{% empty %}<li class="soft">No losses recorded.</li>{% endfor %}</ul>
+  </section>
+</div>
+<section class="panel table"><h2>Best sellers</h2><table>
+  <thead><tr><th>Plant</th><th class="r">Sold</th><th class="r">Sales</th><th class="r">Margin before discounts</th></tr></thead>
+  <tbody>{% for s in sellers %}<tr><td>{{ s.name }}</td><td class="r">{{ s.units|intcomma }}</td><td class="r">{{ s.revenue|money }}</td><td class="r">{{ s.margin|money }}</td></tr>{% empty %}<tr><td colspan="4" class="soft">No sales in this period.</td></tr>{% endfor %}</tbody>
+</table></section>
+{% endblock %}

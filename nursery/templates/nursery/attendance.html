@@ -1,0 +1,19 @@
+{% extends "nursery/app.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="head"><h1>Attendance, {{ day|date:"l j F" }}</h1>
+  <form class="filters"><div><label for="date">Day</label><input id="date" name="date" type="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}"></div><button>Show</button><a class="button" href="{% url 'staff' %}">Staff</a></form></div>
+{% if people %}
+<form method="post" class="panel">{% csrf_token %}<input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <p class="soft">On a monthly salary, days left unmarked are paid. On a daily wage, they are not.</p>
+  {% for p in people %}
+  <fieldset class="marks"{% if p.locked %} disabled{% endif %}>
+    <legend>{{ p.name }}<br><span class="help">{{ p.get_pay_type_display }}{% if p.locked %}. Month already paid{% endif %}</span></legend>
+    {% for value, label in statuses %}<label><input type="radio" name="mark_{{ p.pk }}" value="{{ value }}"{% if p.mark == value %} checked{% endif %}>{{ label }}</label>{% endfor %}
+    <label><input type="radio" name="mark_{{ p.pk }}" value=""{% if not p.mark %} checked{% endif %}>Not marked</label>
+  </fieldset>
+  {% endfor %}
+  {% if can_save %}<div class="actions"><button class="main">Save attendance</button><button type="button" data-all-present>Mark the rest present</button></div>{% endif %}
+</form>
+{% else %}<p class="panel">Nobody was employed on this day. <a href="{% url 'staff_add' %}">Add a person</a>, or choose another day.</p>{% endif %}
+{% endblock %}

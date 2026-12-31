@@ -1,0 +1,20 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Pay {{ person.name }}{% endblock %}
+{% block content %}
+<h1>Pay {{ person.name }} for {{ month|date:"F Y" }}</h1>
+{% if unfinished %}<p class="panel receipt"><strong class="late">This month isn't over.</strong> Paying now closes the whole month, and its attendance can't be changed afterwards. To pay part of it early, <a href="{{ person.get_absolute_url }}">give an advance</a> instead.</p>{% endif %}
+<form method="post" class="panel fields receipt" data-pay="{{ currency }}">{% csrf_token %}
+  <dl class="facts">
+    <div><dt>{{ person.get_pay_type_display }}</dt><dd>{{ slip.rate|money }}</dd></div>
+    <div><dt>Days paid</dt><dd>{{ slip.days_paid|amount }}</dd></div>
+    <div><dt>Absent</dt><dd>{{ slip.absent }}</dd></div>
+    <div><dt>Half days</dt><dd>{{ slip.half }}</dd></div>
+    <div><dt>Earned</dt><dd>{{ slip.earned|money }}</dd></div>
+    <div><dt>Advance owed</dt><dd>{{ slip.owed|money }}</dd></div>
+  </dl>
+  {% if slip.unmarked %}<p class="soft">{{ slip.unmarked }} day{{ slip.unmarked|pluralize }} not marked. {% if slip.pay_type == "daily" %}These are not paid.{% else %}These are paid.{% endif %} <a href="{% url 'attendance' %}?date={{ month|date:'Y-m-d' }}">Check attendance</a></p>{% endif %}
+  {% include "nursery/_fields.html" %}
+  <p class="net" data-net hidden><span>To hand over</span><output></output></p>
+  <div class="actions"><button class="main">Record payment</button><a class="button" href="{% url 'payroll' %}?month={{ month|date:'Y-m' }}">Go back</a></div>
+</form>
+{% endblock %}

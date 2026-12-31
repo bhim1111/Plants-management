@@ -1,0 +1,15 @@
+{% extends "nursery/site.html" %}{% load nursery_tags %}
+{% block title %}{{ plant.name }} care{% endblock %}
+{% block meta %}<meta name="description" content="How to care for {{ plant.name }}: light, water and tips from {{ nursery_name }}.">{% endblock %}
+{% block scripts %}{% endblock %}
+{% block content %}
+<article class="wrap care">
+  <div class="drawing">{% flora plant plant.pk 1 0 %}</div>
+  <div>
+    <h1 class="big">{{ plant.name }}</h1><p class="soft"><em>{{ plant.botanical_name }}</em></p>
+    {% if plant.care %}<div class="advice">{{ plant.care|linebreaks }}</div>{% endif %}
+    <dl class="facts"><div><dt>Light</dt><dd>{{ plant.get_light_display }}</dd></div><div><dt>Water</dt><dd>About every {{ plant.water_every_days }} day{{ plant.water_every_days|pluralize }}</dd></div><div><dt>Price</dt><dd>{{ plant.price|money }}</dd></div><div><dt>At the nursery</dt><dd>{% if plant.ready %}Ready now{% elif plant.coming %}Still growing{% else %}Sold out{% endif %}</dd></div></dl>
+    <a class="button" href="{% url 'home' %}#plants">See other plants</a>
+  </div>
+</article>
+{% endblock %}

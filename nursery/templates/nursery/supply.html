@@ -1,0 +1,30 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}{{ supply.name }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ supply.name }}</h1>{% if user.is_staff %}<a class="button" href="{% url 'inventory_edit' supply.pk %}">Edit details</a>{% endif %}</div>
+<dl class="figures">
+  <div><dt>In stock</dt><dd{% if supply.is_low %} class="late"{% endif %}>{{ supply.quantity|amount }} {{ supply.unit }}</dd></div>
+  {% if supply.low_level %}<div><dt>Low stock level</dt><dd>{{ supply.low_level|amount }}</dd></div>{% endif %}
+  {% if user.is_staff %}<div><dt>Cost of one</dt><dd>{{ supply.unit_cost|money }}</dd></div>
+  <div><dt>Value</dt><dd>{{ supply.value|money }}</dd></div>{% endif %}
+</dl>
+<p class="soft">{{ supply.get_category_display }}{% if supply.supplier %}, from {{ supply.supplier }}{% endif %}</p>
+<div class="columns">
+  <section class="panel">
+    <h2>Update stock</h2>
+    <details open><summary>Record what was used</summary><form method="post" action="{% url 'inventory_act' supply.pk 'use' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=use_form %}<button class="main">Record use</button></form></details>
+    <details><summary>Receive a delivery</summary><form method="post" action="{% url 'inventory_act' supply.pk 'receive' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=receive_form %}<button class="main">Add to stock</button></form></details>
+    {% if user.is_staff %}<details><summary>Correct the count</summary><form method="post" action="{% url 'inventory_act' supply.pk 'count' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=count_form %}<button class="main">Save count</button></form></details>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>History</h2>
+    <ol class="history">
+      {% for m in moves %}
+      <li><span class="delta">{% if m.delta > 0 %}+{% endif %}{% if m.delta %}{{ m.delta|amount }}{% endif %}</span>
+        <div><strong>{{ m.get_kind_display }}</strong>{% if m.note %}<div class="soft">{{ m.note }}</div>{% endif %}</div>
+        <time datetime="{{ m.at|date:'c' }}">{{ m.at|date:"j M, H:i" }}{% if m.user %}, {{ m.user }}{% endif %}</time></li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

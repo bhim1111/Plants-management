@@ -1,0 +1,23 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Payslip {{ slip.number }}{% endblock %}
+{% block content %}
+<section class="panel receipt">
+  <div class="head"><div><h1>Payslip {{ slip.number }}</h1><p class="soft">{{ nursery_name }}<br>{{ slip.month|date:"F Y" }}, paid {{ slip.paid_at|date:"j F Y" }}{% if slip.user %} by {{ slip.user }}{% endif %}</p></div>{% if slip.voided_at %}<strong class="late">Cancelled</strong>{% endif %}</div>
+  <p><strong>{{ slip.staff.name }}</strong>{% if slip.staff.job %}, {{ slip.staff.job|lower }}{% endif %}</p>
+  <div class="table"><table><tbody>
+    <tr><td>{{ slip.get_pay_type_display }}</td><td class="r">{{ slip.rate|money }}</td></tr>
+    <tr><td>Days paid<div class="soft">{{ slip.present }} present, {{ slip.half }} half, {{ slip.leave }} paid leave, {{ slip.absent }} absent</div></td><td class="r">{{ slip.days_paid|amount }}</td></tr>
+    <tr><td>Earned</td><td class="r">{{ slip.earned|money }}</td></tr>
+    {% if slip.bonus %}<tr><td>Bonus</td><td class="r">{{ slip.bonus|money }}</td></tr>{% endif %}
+    {% if slip.deduction %}<tr><td>Deduction</td><td class="r">−{{ slip.deduction|money }}</td></tr>{% endif %}
+    {% if slip.advance_taken %}<tr><td>Advance taken back</td><td class="r">−{{ slip.advance_taken|money }}</td></tr>{% endif %}
+    <tr><td><strong>Paid by {{ slip.get_method_display|lower }}</strong></td><td class="r"><strong>{{ slip.net|money }}</strong></td></tr>
+  </tbody></table></div>
+  {% if slip.note %}<p class="soft">{{ slip.note }}</p>{% endif %}
+</section>
+<div class="actions no-print">
+  <button class="main" data-print>Print payslip</button>
+  <a class="button" href="{% url 'payroll' %}?month={{ slip.month|date:'Y-m' }}">Payroll</a>
+  {% if not slip.voided_at %}<form method="post" action="{% url 'payroll_void' slip.pk %}" data-confirm="Cancel {{ slip.number }}? Any advance it took back will be owed again.">{% csrf_token %}<button class="danger">Cancel payslip</button></form>{% endif %}
+</div>
+{% endblock %}

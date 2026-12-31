@@ -1,0 +1,21 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block content %}
+<section class="panel receipt">
+  <div class="head"><div><h1>{{ order.number }}</h1><p class="soft">{{ nursery_name }}, {{ nursery_tagline|lower }}<br>{{ order.created_at|date:"j F Y, H:i" }}{% if order.user %}, served by {{ order.user }}{% endif %}</p></div>
+    {% if order.voided_at %}<strong class="late">Void</strong>{% elif order.is_owed %}<span class="stick">Unpaid</span>{% endif %}</div>
+  <p><strong>{{ order.customer|default:"Walk-in customer" }}</strong>, {{ order.get_payment_display|lower }}</p>
+  <div class="table"><table>
+    <thead><tr><th>Plant</th><th class="r">Quantity</th><th class="r">Price</th><th class="r">Total</th></tr></thead>
+    <tbody>{% for l in lines %}<tr><td>{{ l.batch.species.name }}<br><a href="{{ l.batch.get_absolute_url }}">{{ l.batch.code }}</a></td><td class="r">{{ l.quantity }}</td><td class="r">{{ l.unit_price|money }}</td><td class="r">{{ l.total|money }}</td></tr>{% endfor %}
+    {% if order.discount %}<tr><td colspan="3">Discount</td><td class="r">−{{ order.discount|money }}</td></tr>{% endif %}
+    <tr><td colspan="3"><strong>Total</strong></td><td class="r"><strong>{{ order.total|money }}</strong></td></tr></tbody>
+  </table></div>
+</section>
+<div class="actions no-print">
+  <a class="button main" href="{% url 'sell' %}">New sale</a>
+  <button data-print>Print receipt</button>
+  {% if order.is_owed %}<form method="post" action="{% url 'order_paid' order.pk %}">{% csrf_token %}<button>Mark as paid</button></form>{% endif %}
+  {% if user.is_staff and not order.voided_at %}<form method="post" action="{% url 'order_void' order.pk %}" data-confirm="Void {{ order.number }} and put its plants back in stock?">{% csrf_token %}<button class="danger">Void sale</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | {{ nursery_name }}</title>
+  {% block meta %}{% endblock %}
+  <link rel="icon" href="{% static 'nursery/icon.svg' %}">
+  <link rel="stylesheet" href="{% static 'nursery/site.css' %}">
+  {% block early %}{% endblock %}
+  <script defer src="{% static 'nursery/flora.js' %}"></script>
+  {% block scripts %}<script defer src="{% static 'nursery/app.js' %}"></script>{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% block body %}{% endblock %}
+</body>
+</html>

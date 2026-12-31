@@ -1,0 +1,10 @@
+{% extends "nursery/base.html" %}{% load static %}
+{% block title %}Staff login{% endblock %}{% block scripts %}{% endblock %}
+{% block body %}
+<main id="main" class="login">
+  <div class="drawing draws">{% include "nursery/_logo.html" %}</div>
+  <form method="post" class="fields">{% csrf_token %}<h1>Staff login</h1>
+    {% include "nursery/_fields.html" %}<input type="hidden" name="next" value="{{ next }}">
+    <button class="main">Log in</button><a href="{% url 'home' %}">Back to {{ nursery_name }}</a></form>
+</main>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Payroll{% endblock %}
+{% block content %}
+<div class="head"><h1>Payroll, {{ month|date:"F Y" }}</h1><div class="actions">
+  <a class="button" href="?month={{ previous|date:'Y-m' }}">{{ previous|date:"F" }}</a>{% if next %}<a class="button" href="?month={{ next|date:'Y-m' }}">{{ next|date:"F" }}</a>{% endif %}<a class="button" href="{% url 'staff' %}">Staff</a></div></div>
+<dl class="figures">
+  <div><dt>Still to pay</dt><dd>{{ to_pay|money }}</dd></div>
+  <div><dt>Paid</dt><dd>{{ paid|money }}</dd></div>
+</dl>
+{% if unfinished %}<p class="soft">This month isn't over. Salaries assume the remaining days are worked, and daily wages count only the days marked so far.</p>{% endif %}
+<div class="panel table"><table>
+  <thead><tr><th>Name</th><th class="r">Days paid</th><th class="r">Absent</th><th class="r">Earned</th><th class="r">Advance taken back</th><th class="r">To hand over</th><th></th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><a href="{{ r.staff.get_absolute_url }}">{{ r.staff.name }}</a>{% if not r.pk and r.unmarked and r.pay_type == "daily" %}<div class="soft">{{ r.unmarked }} day{{ r.unmarked|pluralize }} not marked</div>{% endif %}</td>
+      <td class="r">{{ r.days_paid|amount }}</td><td class="r">{{ r.absent }}</td><td class="r">{{ r.earned|money }}</td><td class="r">{{ r.advance_taken|money }}</td><td class="r"><strong>{{ r.net|money }}</strong></td>
+      <td class="r">{% if r.pk %}<a href="{{ r.get_absolute_url }}">Paid, {{ r.number }}</a>{% else %}<a class="button" href="{% url 'payroll_pay' r.staff.pk month|date:'Y-m' %}" aria-label="Pay {{ r.staff.name }}">Pay</a>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="soft">Nobody was employed in this month.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+<p class="soft">Tax, social security and overtime are not worked out here. Enter them as a deduction or bonus when you pay.</p>
+{% endblock %}

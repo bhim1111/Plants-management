@@ -1,0 +1,46 @@
+{% extends "nursery/app.html" %}{% load nursery_tags humanize %}
+{% block title %}{{ batch.code }}{% endblock %}
+{% block content %}
+<section class="batch-top" data-batch="{{ batch.pk }}">
+  <div class="drawing">{% flora batch.species batch.pk batch.grow batch.droop %}</div>
+  <div>
+    <h1>{{ batch.species.name }}</h1>
+    <p class="soft"><span class="latin">{{ batch.species.botanical_name }}</span></p>
+    <dl class="facts">
+      <div><dt>Batch</dt><dd>{{ batch.code }}</dd></div>
+      <div><dt>Quantity</dt><dd class="num">{{ batch.quantity|intcomma }}</dd></div>
+      <div><dt>Stage</dt><dd>{{ batch.get_stage_display }}</dd></div>
+      <div><dt>Location</dt><dd>{{ batch.location }}</dd></div>
+      <div><dt>Age</dt><dd>{{ batch.age_days }} days</dd></div>
+      <div><dt>Next watering</dt><dd{% if batch.days_overdue > 0 and batch.quantity %} class="late"{% endif %}>{% if batch.quantity %}{{ batch.water_due_on|date:"j M" }}{% else %}None left{% endif %}</dd></div>
+      {% if user.is_staff %}<div><dt>Cost per plant</dt><dd>{{ batch.unit_cost|money }}</dd></div>{% endif %}
+      {% if batch.parent %}<div><dt>Split from</dt><dd><a href="{{ batch.parent.get_absolute_url }}">{{ batch.parent.code }}</a></dd></div>{% endif %}
+    </dl>
+    <div class="actions">
+      {% if batch.quantity %}<form method="post" action="{% url 'batch_water' batch.code %}">{% csrf_token %}<button class="main">Mark watered</button></form>{% endif %}
+      <a class="button" href="{% url 'batch_label' batch.code %}">Print labels</a>
+    </div>
+  </div>
+</section>
+<div class="columns">
+  <section class="panel">
+    <h2>Update this batch</h2>
+    <details open><summary>Record a loss</summary><form method="post" action="{% url 'batch_act' batch.code 'loss' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=loss_form %}<button class="main">Record loss</button></form></details>
+    <details><summary>Move or change stage</summary><form method="post" action="{% url 'batch_act' batch.code 'place' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=place_form %}<button class="main">Save</button></form></details>
+    <details><summary>Split into two batches</summary><form method="post" action="{% url 'batch_act' batch.code 'split' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=split_form %}<button class="main">Split batch</button></form></details>
+    {% if user.is_staff %}<details><summary>Correct the count</summary><form method="post" action="{% url 'batch_act' batch.code 'count' %}" class="fields">{% csrf_token %}{% include "nursery/_fields.html" with form=count_form %}<button class="main">Save count</button></form></details>{% endif %}
+    {% if children %}<h3>Split from this batch</h3><ul class="rows">{% for c in children %}<li><a href="{{ c.get_absolute_url }}">{{ c.code }}</a><span class="num">{{ c.quantity }}</span></li>{% endfor %}</ul>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>History</h2>
+    <ol class="history">
+      {% for e in events %}
+      <li><span class="delta">{% if e.delta > 0 %}+{% endif %}{% if e.delta %}{{ e.delta }}{% endif %}</span>
+        <div><strong>{{ e.get_kind_display }}</strong>{% if e.reason %}: {{ e.get_reason_display|lower }}{% endif %}
+          {% if e.order %}<a href="{{ e.order.get_absolute_url }}">{{ e.order.number }}</a>{% elif e.note %}<div class="soft">{{ e.note }}</div>{% endif %}</div>
+        <time datetime="{{ e.at|date:'c' }}">{{ e.at|date:"j M, H:i" }}{% if e.user %}, {{ e.user }}{% endif %}</time></li>
+      {% endfor %}
+    </ol>
+  </section>
+</div>
+{% endblock %}

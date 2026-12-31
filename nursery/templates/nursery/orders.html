@@ -1,0 +1,11 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Sales{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Sales</h1><p class="soft">{{ owed|money }} owed on account</p></div>
+  <div class="actions">{% if show == "owed" %}<a class="button" href="{% url 'orders' %}">Show all</a>{% else %}<a class="button" href="?show=owed">Show unpaid</a>{% endif %}<a class="button main" href="{% url 'sell' %}">New sale</a></div></div>
+<div class="panel table"><table>
+  <thead><tr><th>Sale</th><th>When</th><th>Customer</th><th>Payment</th><th class="r">Plants</th><th class="r">Total</th></tr></thead>
+  <tbody>{% for o in orders %}<tr><td><a href="{{ o.get_absolute_url }}">{{ o.number }}</a></td><td>{{ o.created_at|date:"j M, H:i" }}</td><td>{{ o.customer|default:"Walk-in" }}</td><td>{% if o.voided_at %}<span class="late">Void</span>{% elif o.is_owed %}<span class="stick">Unpaid</span>{% else %}{{ o.get_payment_display }}{% endif %}</td><td class="r">{{ o.units }}</td><td class="r">{{ o.total|money }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="soft">No sales to show.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

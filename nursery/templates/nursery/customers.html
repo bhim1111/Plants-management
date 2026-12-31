@@ -1,0 +1,13 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<h1>Customers</h1>
+<div class="columns">
+  <div class="panel table"><table>
+    <thead><tr><th>Name</th><th>Phone</th><th class="r">Spent</th><th class="r">Owes</th></tr></thead>
+    <tbody>{% for p in people %}<tr><td>{{ p.name }}{% if p.is_trade %} <span class="soft">trade</span>{% endif %}<br><a href="{% url 'sell' %}?customer={{ p.pk }}">New sale</a></td><td>{{ p.phone }}</td><td class="r">{{ p.spent|money }}</td><td class="r">{% if p.owed %}<strong>{{ p.owed|money }}</strong>{% else %}Nothing{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="soft">No customers yet. Walk-in sales don't need one.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <form method="post" class="panel fields">{% csrf_token %}<h2>Add a customer</h2>{% include "nursery/_fields.html" %}<button class="main">Add customer</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "nursery/app.html" %}{% load humanize %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<div class="head"><h1>Batches</h1><a class="button main" href="{% url 'batch_add' %}">Start a batch</a></div>
+<form class="filters" role="search">
+  <div class="wide"><label for="q">Find a plant or code</label><input id="q" name="q" type="search" value="{{ query }}"></div>
+  <div><label for="stage">Stage</label><select id="stage" name="stage" data-submit-on-change><option value="">All stages</option>{% for v, l in stages %}<option value="{{ v }}"{% if v == stage %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div><label for="loc">Location</label><select id="loc" name="location" data-submit-on-change><option value="">Everywhere</option>{% for l in locations %}<option value="{{ l.pk }}"{% if l.pk|stringformat:"d" == place %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <button>Search</button>
+</form>
+<div class="panel table">
+  <table>
+    <thead><tr><th>Plant</th><th>Code</th><th>Stage</th><th>Location</th><th class="r">Age</th><th class="r">Quantity</th></tr></thead>
+    <tbody>{% for b in batches %}
+      <tr><td><a href="{{ b.get_absolute_url }}">{{ b.species.name }}</a>{% if b.needs_water %} <span class="stick">Water</span>{% endif %}</td><td>{{ b.code }}</td><td>{{ b.get_stage_display }}</td><td>{{ b.location }}</td><td class="r">{{ b.age_days }} days</td><td class="r">{{ b.quantity|intcomma }}</td></tr>
+      {% empty %}<tr><td colspan="6" class="soft">No batches match. Clear the search, or start a new batch.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

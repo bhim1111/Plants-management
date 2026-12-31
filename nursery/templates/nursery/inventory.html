@@ -1,0 +1,21 @@
+{% extends "nursery/app.html" %}{% load nursery_tags %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="head"><h1>Inventory</h1>{% if user.is_staff %}<a class="button main" href="{% url 'inventory_add' %}">Add a supply</a>{% endif %}</div>
+<dl class="figures">
+  <div><dt>Running low</dt><dd>{{ low_count }}</dd></div>
+  {% if user.is_staff %}<div><dt>Value of supplies shown</dt><dd>{{ value|money }}</dd></div>{% endif %}
+</dl>
+<form class="filters" role="search">
+  <div class="wide"><label for="q">Find a supply or supplier</label><input id="q" name="q" type="search" value="{{ query }}"></div>
+  <div><label for="category">Category</label><select id="category" name="category" data-submit-on-change><option value="">All categories</option>{% for v, l in categories %}<option value="{{ v }}"{% if v == category %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <button>Search</button>
+</form>
+<div class="panel table"><table>
+  <thead><tr><th>Supply</th><th>Category</th><th>Supplier</th><th class="r">In stock</th>{% if user.is_staff %}<th class="r">Value</th>{% endif %}</tr></thead>
+  <tbody>{% for s in supplies %}
+    <tr><td><a href="{{ s.get_absolute_url }}">{{ s.name }}</a>{% if s.is_low %} <span class="stick">Low</span>{% endif %}</td><td>{{ s.get_category_display }}</td><td>{{ s.supplier }}</td><td class="r">{{ s.quantity|amount }} {{ s.unit }}</td>{% if user.is_staff %}<td class="r">{{ s.value|money }}</td>{% endif %}</tr>
+    {% empty %}<tr><td colspan="5" class="soft">{% if query or category %}No supplies match. Clear the search to see them all.{% else %}No supplies yet.{% if user.is_staff %} Add pots, compost or anything else you need to keep in stock.{% endif %}{% endif %}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

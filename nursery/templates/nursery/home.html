@@ -1,0 +1,32 @@
+{% extends "nursery/site.html" %}{% load static nursery_tags %}
+{% block title %}Plants raised here from seed{% endblock %}
+{% block meta %}<meta name="description" content="See which plants are ready now at {{ nursery_name }}, with care advice for each one.">{% endblock %}
+{% block early %}<script src="{% static 'nursery/intro.js' %}"></script>{% endblock %}
+{% block tone %}on-blue{% endblock %}
+{% block scripts %}<script defer src="{% static 'nursery/motion.js' %}"></script><script defer src="{% static 'nursery/hero.js' %}"></script>{% endblock %}
+{% block content %}
+<div class="opening-screen draws" aria-hidden="true">{% include "nursery/_logo.html" %}</div>
+<section class="journey" data-journey>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="panels on-blue">
+      <div data-panel><h1>We grew it before you met it.</h1><p>Scroll to follow one plant from seed to shop floor.</p><a class="button main" href="#plants">See what’s ready</a></div>
+      <div data-panel><h2>It starts with a count.</h2><p>Seeds and cuttings begin in the mist house. Each batch gets its own code on day one.</p></div>
+      <div data-panel><h2>Then it gets room.</h2><p>Young plants are potted up and moved out. We log every watering, move and loss against that same code.</p></div>
+      <div data-panel><h2>Now it’s yours.</h2><p>The code goes on the label. Scan it at home for care advice on that plant.</p></div>
+    </div>
+    <div class="hang" data-tag aria-hidden="true"><strong>Monstera</strong><em>Monstera deliciosa</em></div>
+    <div class="meter" data-meter></div>
+  </div>
+</section>
+<section class="wrap" id="plants">
+  <h2 class="big">On the benches</h2>
+  <ul class="plants">
+    {% for p in plants %}
+    <li><a href="{{ p.get_absolute_url }}"><div class="drawing">{% if p.ready %}{% flora p p.pk 1 0 %}{% else %}{% flora p p.pk 0.6 0 %}{% endif %}</div>
+      <h3>{{ p.name }}</h3><em class="soft">{{ p.botanical_name }}</em>
+      <div class="line"><strong>{{ p.price|money }}</strong><span class="soft">{% if p.ready %}Ready now{% else %}Still growing{% endif %}</span></div></a></li>
+    {% empty %}<li class="soft">Our next plants are on their way. Please check back soon.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}
